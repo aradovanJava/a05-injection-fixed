@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="hr">
+<head><meta charset="UTF-8"/><title>SQL injection (fixed)</title>
+<style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color:#1c1c1c; }
+    nav { display:flex; gap:14px; flex-wrap:wrap; border-bottom:1px solid #eee; padding-bottom:12px; margin-bottom:20px; }
+    nav a { color:#1d7a46; text-decoration:none; font-weight:600; font-size:.9rem; }
+    h1 { font-size:1.4rem; }
+    input, textarea { padding:10px; border:1px solid #ccc; border-radius:8px; width:46%; font-family:inherit; }
+    button { padding:10px 16px; border:0; border-radius:8px; background:#1d7a46; color:#fff; cursor:pointer; }
+    .res { margin-top:18px; padding:14px; background:#eef7f0; border-radius:8px; }
+    .good { margin-top:18px; background:#eef7f0; border:1px solid #bfe0cb; border-radius:8px; padding:12px; font-size:.88rem; color:#1d7a46; }
+    code { background:#f0f0f0; padding:2px 6px; border-radius:4px; word-break:break-all; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th,td { text-align:left; padding:8px; border-bottom:1px solid #eee; font-size:.9rem; }
+    pre { background:#2b2b2b; color:#eee; padding:12px; border-radius:8px; overflow:auto; font-size:.82rem; }
+</style></head>
+<body>
+<nav>
+    <a th:href="@{/}">Početna</a>
+    <a th:href="@{/xss/reflected}">Reflected XSS</a>
+    <a th:href="@{/xss/stored}">Stored XSS</a>
+    <a th:href="@{/sql/search}">SQL injection</a>
+    <a th:href="@{/cmd/ping}">OS command</a>
+    <a th:href="@{/spel/calc}">SpEL</a>
+</nav>
+<h1>SQL injection (CWE-89) — ispravljeno</h1>
+<form th:action="@{/sql/search}" method="get">
+    <input name="custId" th:value="${custId}" placeholder="ID kupca (npr. C001)" style="width:70%"/>
+    <button type="submit">Traži</button>
+</form>
+<table>
+    <thead><tr><th>ID</th><th>Cust ID</th><th>Vlasnik</th><th>Stanje</th></tr></thead>
+    <tbody>
+        <tr th:each="r : ${results}">
+            <td th:text="${r.id}">0</td>
+            <td th:text="${r.custId}">C..</td>
+            <td th:text="${r.owner}">...</td>
+            <td th:text="${r.balance}">0</td>
+        </tr>
+    </tbody>
+</table>
+<div class="good">
+    Parametrizirani upit (<code>WHERE cust_id = ?</code>). Napad <code>C001' OR '1'='1</code>
+    se tretira kao doslovna vrijednost → vraća prazan rezultat.
+</div>
+</body>
+</html>
